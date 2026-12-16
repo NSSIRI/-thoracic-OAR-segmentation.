@@ -1,0 +1,24 @@
+# Data, predictions, weights and per-case outputs are never versioned (dataset licences : CC BY-NC-SA 2.0, CC BY-NC 4.0)
+atypical_cases.txt
+*per_case*
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.npz
+*.npy
+*.pt
+*.pth
+*.jsonl
+*.log
+/data*/
+/runs/
+/results/
+kaggle_outputs/
+_build_kernel/
+_contours_dataset/
+_essai_local/
+__pycache__/
+*.pyc
+.venv/
+runs_plan*.csv

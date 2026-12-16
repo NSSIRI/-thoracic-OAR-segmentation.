@@ -1,0 +1,67 @@
+# Thoracic CT configuration (AAPM Thoracic, SegTHOR, LCTSC)
+experiment:
+  name: "unet_vs_segresnet_ct_thorax"
+  seed: 42
+  output_dir: "runs_ct/"
+
+data:
+  root: "data_ct/"
+  image_filename: "image.nii.gz"
+  label_filename: "label.nii.gz"
+  num_classes: 5
+  class_names: ["background", "poumon_g", "poumon_d", "coeur", "oesophage"]
+  modality: "ct"
+  spacing: [1.0, 1.0, 2.5]
+  intensity_params:
+    hu_window: [-1000.0, 400.0]
+  patch_size: [192, 192, 64]
+  cache_rate: 0.5
+
+splits:
+  n_folds: 5
+  shuffle: true
+
+model:
+  name: "unet"
+  in_channels: 1
+  out_channels: 5
+  features: [32, 64, 128, 256, 512]
+  segresnet:
+    init_filters: 32
+    blocks_down: [1, 2, 2, 4]
+    blocks_up:   [1, 1, 1]
+    dropout_prob: 0.2
+
+train:
+  epochs: 300
+  batch_size: 2
+  num_workers: 4
+  lr: 1.0e-4
+  weight_decay: 1.0e-5
+  optimizer: "adamw"
+  scheduler: "cosine"
+  warmup_epochs: 5
+  amp: true
+  grad_clip: 1.0
+  early_stopping_patience: 30
+  val_interval: 1
+  loss:
+    name: "dice_ce"
+    dice_weight: 1.0
+    ce_weight: 1.0
+    include_background: false
+
+eval:
+  metrics: ["dsc", "iou", "hd95"]
+  surface_dsc_tolerance_mm: 2.0
+  sliding_window_overlap: 0.5
+  test_time_augmentation: false
+
+logging:
+  use_wandb: false
+  project: "mrgrt-seg-ct"
+
+xai:
+  target_layer: "auto"
+  metrics: ["in_organ_ratio", "pointing_accuracy", "spatial_entropy"]
+  sanity_checks: true
